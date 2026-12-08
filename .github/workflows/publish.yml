@@ -11,6 +11,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # On Windows and macOS, cibuildwheel calls uv from PATH to install the build and test
+      # dependencies. The manylinux image contains its own uv.
+      - uses: astral-sh/setup-uv@v7
       - uses: pypa/cibuildwheel@v4.3.5
       - uses: actions/upload-artifact@v4
         with:

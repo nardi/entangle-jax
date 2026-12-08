@@ -45,6 +45,8 @@ no-build-isolation-package = ["entangle-jax"]
 setup = ["--vsenv"]
 
 [tool.cibuildwheel]
+# uv installs the build and test dependencies in place of pip.
+build-frontend = "build[uv]"
 # jaxlib has no wheels for macOS on x86_64, so only arm64 is built for macOS.
 build = "cp31{1,2,3,4,5}-{manylinux_x86_64,win_amd64,macosx_arm64}"
 # Only the publish workflow runs this test. The `test_wheels` job in the tests workflow
