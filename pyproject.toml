@@ -1,9 +1,17 @@
 [build-system]
 build-backend = "mesonpy"
-# Build against the oldest supported jaxlib. XLA accepts FFI handlers compiled against an
-# older FFI API version, but it rejects handlers compiled against a newer one. Bump this pin
-# together with the `jax` lower bound in `dependencies`.
-requires = ["meson-python>=0.16", "Cython>=3.0", "jax==0.10.0", "jaxlib==0.10.0"]
+# Build against the oldest jaxlib that has a wheel for the target Python version. XLA accepts
+# FFI handlers compiled against an older FFI API version, but it rejects handlers compiled
+# against a newer one. jaxlib 0.11.1 is the first release with a wheel for Python 3.15. Bump
+# these pins together with the `jax` lower bound in `dependencies`.
+requires = [
+    "meson-python>=0.16",
+    "Cython>=3.0",
+    "jax==0.10.0; python_version < '3.15'",
+    "jaxlib==0.10.0; python_version < '3.15'",
+    "jax==0.11.1; python_version >= '3.15'",
+    "jaxlib==0.11.1; python_version >= '3.15'",
+]
 
 [project]
 name = "entangle-jax"
@@ -37,10 +45,12 @@ no-build-isolation-package = ["entangle-jax"]
 setup = ["--vsenv"]
 
 [tool.cibuildwheel]
-build = "{cp311-manylinux_x86_64,cp312-manylinux_x86_64,cp313-manylinux_x86_64,cp311-win_amd64,cp312-win_amd64,cp313-win_amd64,cp311-macosx_x86_64,cp312-macosx_x86_64,cp313-macosx_x86_64,cp311-macosx_arm64,cp312-macosx_arm64,cp313-macosx_arm64}"
-# Test each wheel against the minimum supported jax and jaxlib first, then against the latest.
-test-requires = ["pytest", "jax==0.10.0", "jaxlib==0.10.0"]
-test-command = "pytest {project}/tests && python -m pip install --upgrade jax jaxlib && pytest {project}/tests"
+# jaxlib has no wheels for macOS on x86_64, so only arm64 is built for macOS.
+build = "cp31{1,2,3,4,5}-{manylinux_x86_64,win_amd64,macosx_arm64}"
+# Only the publish workflow runs this test. The `test_wheels` job in the tests workflow
+# tests each wheel against each supported jax minor version instead.
+test-requires = "pytest"
+test-command = "pytest {project}/tests"
 
 [tool.ruff]
 line-length = 100
